@@ -34,25 +34,24 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px;
-      background: rgba(14, 23, 41, 0.92);
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(14, 23, 41, 0.96);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(10px);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #f59e0b, #ef4444);
       display: grid; place-items: center; font-weight: 800; color: #08101e;
     }
-    .brand h1 { font-size: 1.15rem; letter-spacing: 0.2px; }
-    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .brand h1 { font-size: 1.1rem; }
+    .brand p { font-size: 0.75rem; color: var(--muted); }
     .loc-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 360px; max-width: 640px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 320px; max-width: 620px;
     }
     input, select, button {
       font-family: inherit;
@@ -61,23 +60,18 @@
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 11px;
+      padding: 8px 10px;
     }
-    input { flex: 1 1 180px; min-width: 140px; }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
+    input[type="text"], input[type="date"] { flex: 1 1 150px; min-width: 130px; }
+    button { cursor: pointer; font-weight: 600; }
     button:hover { background: #1c2e52; }
     button.primary {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #09101d;
       border: none;
     }
-    button.primary:hover { filter: brightness(1.06); }
     button.cyan {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
     }
@@ -85,8 +79,8 @@
     .layout {
       display: grid;
       grid-template-columns: minmax(320px, 410px) 1fr;
-      gap: 16px;
-      padding: 16px;
+      gap: 14px;
+      padding: 14px;
       max-width: 1600px;
       margin: 0 auto;
     }
@@ -99,11 +93,13 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
     }
     .card-title {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.92rem; font-weight: 700; margin-bottom: 10px; color: #f8fafc;
+      font-size: 0.92rem; font-weight: 700; margin-bottom: 10px;
     }
     .pill {
       font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
@@ -122,8 +118,8 @@
     .tab-btn { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; background: var(--panel-2); }
     .tab-btn.active { background: var(--accent); color: #09101d; border-color: var(--accent); }
 
-    #map { height: 270px; width: 100%; border-radius: 10px; z-index: 1; }
-    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 7px; }
+    #map { height: 250px; width: 100%; border-radius: 10px; z-index: 1; }
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 7px; }
 
     .stage-wrap {
       position: relative;
@@ -131,46 +127,45 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
-      min-height: 460px;
-      height: 58vh;
-      max-height: 680px;
+      height: 440px;
       touch-action: none;
     }
-    @media (max-width: 980px) {
-      .stage-wrap { height: 390px; min-height: 360px; }
+    @media (min-width: 981px) {
+      .stage-wrap { height: 540px; }
     }
     #threeCanvas { width: 100%; height: 100%; display: block; }
 
     .overlay-top {
-      position: absolute; top: 12px; left: 12px; right: 12px;
+      position: absolute; top: 10px; left: 10px; right: 10px;
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       pointer-events: none;
     }
     .badge-box {
       pointer-events: auto;
-      background: rgba(10, 18, 34, 0.84);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.78rem;
-    }
-    .time-bar {
-      position: absolute; bottom: 12px; left: 12px; right: 12px;
       background: rgba(10, 18, 34, 0.88);
       border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      padding: 10px 14px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+    }
+    .time-bar {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      background: rgba(10, 18, 34, 0.9);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
       border-radius: 12px;
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     }
-    .time-bar input[type="range"] { flex: 1 1 180px; }
+    .time-bar input[type="range"] { flex: 1 1 160px; }
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) {
+      .kpis { grid-template-columns: repeat(4, 1fr); }
     }
     .kpi {
       background: var(--panel);
@@ -179,7 +174,7 @@
       padding: 12px;
     }
     .kpi .lbl { font-size: 0.74rem; color: var(--muted); }
-    .kpi .num { font-size: 1.25rem; font-weight: 800; color: var(--accent); margin-top: 3px; }
+    .kpi .num { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-top: 3px; }
     .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
     .advisor-box {
@@ -206,19 +201,18 @@
       </div>
     </div>
     <div class="loc-bar">
-      <input id="placeInput" type="text" placeholder="Search city or address (e.g., Kota, Jaipur, Mumbai)..." />
+      <input id="placeInput" type="text" placeholder="Search city (e.g., Kota, Jaipur, Mumbai)..." />
       <button id="searchBtn" class="cyan">Search</button>
       <button id="gpsBtn">My Location</button>
     </div>
   </header>
 
   <main class="layout">
-    <!-- LEFT CONTROLS -->
     <section>
       <div class="card">
         <div class="card-title">
           <span>1. Location & Roof Footprint</span>
-          <span id="coordPill" class="pill">25.2138°N, 75.8648°E</span>
+          <span id="coordPill" class="pill">25.2138°, 75.8648°</span>
         </div>
         <div class="tabs">
           <button id="tabMap" class="tab-btn active">Map Pin</button>
@@ -226,7 +220,7 @@
         </div>
         <div id="map"></div>
         <div id="mapHint" class="hint">
-          Click anywhere on the map to move your site, or switch to <b>Trace Real Roof Corners</b> and tap 3–4 corners of your house on satellite view to auto-measure real width & length.
+          Tap the map to move your site, or switch to <b>Trace Real Roof Corners</b> to tap corners on satellite view.
         </div>
         <div id="traceActions" class="btn-row" style="display:none;">
           <button id="undoCornerBtn">Undo Corner</button>
@@ -273,11 +267,11 @@
         </div>
         <div class="grid-2">
           <div class="ctrl">
-            <label>Nearby Shade Obstacle (m) <span id="obsVal" class="val">8.0 m</span></label>
+            <label>Shade Obstacle (m) <span id="obsVal" class="val">8.0 m</span></label>
             <input id="obsHeight" type="range" min="0" max="25" step="0.5" value="8" />
           </div>
           <div class="ctrl">
-            <label>Obstacle Distance (m) <span id="obsDistVal" class="val">12 m</span></label>
+            <label>Obstacle Dist (m) <span id="obsDistVal" class="val">12 m</span></label>
             <input id="obsDist" type="range" min="4" max="35" step="1" value="12" />
           </div>
         </div>
@@ -285,8 +279,8 @@
 
       <div class="card">
         <div class="card-title">
-          <span>3. Solar Panels (Independent of House!)</span>
-          <span id="capPill" class="pill">4.0 kW</span>
+          <span>3. Solar Panels (Independent!)</span>
+          <span id="capPill" class="pill">4.32 kW</span>
         </div>
         <div class="grid-2">
           <div class="ctrl">
@@ -299,7 +293,7 @@
           </div>
         </div>
         <div class="ctrl">
-          <label>Panel Azimuth (180° = True South) <span id="azVal" class="val">180° (S)</span></label>
+          <label>Panel Azimuth (180° = South) <span id="azVal" class="val">180° (S)</span></label>
           <input id="panelAz" type="range" min="0" max="359" step="1" value="180" />
         </div>
         <div class="btn-row">
@@ -311,7 +305,7 @@
       <div class="card">
         <div class="card-title">
           <span>4. Season, Tariff & Advisor</span>
-          <span id="irradPill" class="pill">5.4 kWh/m²/d</span>
+          <span id="irradPill" class="pill">5.4 PSH</span>
         </div>
         <div class="grid-2">
           <div class="ctrl">
@@ -319,35 +313,34 @@
             <input id="simDate" type="date" />
           </div>
           <div class="ctrl">
-            <label>Tariff (₹ / kWh) <span id="tariffVal" class="val">₹7.5</span></label>
+            <label>Tariff (₹/kWh) <span id="tariffVal" class="val">₹7.5</span></label>
             <input id="tariff" type="range" min="3" max="15" step="0.5" value="7.5" />
           </div>
         </div>
         <div class="btn-row">
-          <button id="fetchIrradBtn">Sync NASA/PVGIS Data</button>
-          <button id="reportBtn">Download Summary (.txt)</button>
+          <button id="fetchIrradBtn">Sync NASA Data</button>
+          <button id="reportBtn">Download (.txt)</button>
         </div>
-        <div id="advisorBox" class="advisor-box">Adjust controls to inspect real-time solar orientation, shading, and savings.</div>
+        <div id="advisorBox" class="advisor-box">Ready.</div>
       </div>
     </section>
 
-    <!-- RIGHT 3D STAGE & METRICS -->
     <section>
       <div class="stage-wrap">
         <canvas id="threeCanvas"></canvas>
         <div class="overlay-top">
           <div class="badge-box">
-            <div><b>Sun Altitude:</b> <span id="sunAltTxt">--°</span> | <b>Azimuth:</b> <span id="sunAzTxt">--°</span></div>
-            <div style="color:var(--muted); margin-top:2px;">Drag to orbit 3D view • Scroll/pinch to zoom</div>
+            <div><b>Sun Alt:</b> <span id="sunAltTxt">52.0°</span> | <b>Az:</b> <span id="sunAzTxt">180°</span></div>
+            <div style="color:var(--muted); margin-top:2px;">Drag to orbit • Pinch/scroll to zoom</div>
           </div>
           <div class="badge-box">
-            <div><b>Panel Sun Alignment:</b> <span id="alignStatus" class="status-ok">Optimal</span></div>
-            <div style="color:var(--muted); margin-top:2px;">Data source: <span id="dataSrcTxt">Regional Climatology</span></div>
+            <div><b>Alignment:</b> <span id="alignStatus" class="status-ok">Optimal</span></div>
+            <div style="color:var(--muted); margin-top:2px;"><span id="dataSrcTxt">Latitude Model</span></div>
           </div>
         </div>
         <div class="time-bar">
           <button id="playBtn" class="primary">Play</button>
-          <span id="timeTxt" style="min-width:68px; font-weight:700; color:var(--accent);">12:00</span>
+          <span id="timeTxt" style="min-width:56px; font-weight:700; color:var(--accent);">12:00</span>
           <input id="timeSlider" type="range" min="360" max="1140" step="5" value="720" />
         </div>
       </div>
@@ -355,30 +348,29 @@
       <div class="kpis">
         <div class="kpi">
           <div class="lbl">Est. Daily Generation</div>
-          <div id="dailyKwh" class="num">-- kWh</div>
-          <div id="instKw" class="sub">Instant output: -- kW</div>
+          <div id="dailyKwh" class="num">19.1 kWh</div>
+          <div id="instKw" class="sub">Instant: 3.41 kW</div>
         </div>
         <div class="kpi">
-          <div class="lbl">Est. Monthly Bill Savings</div>
-          <div id="monthlySave" class="num">₹--</div>
-          <div id="annualKwh" class="sub">Annual: -- kWh/yr</div>
+          <div class="lbl">Est. Monthly Savings</div>
+          <div id="monthlySave" class="num">₹4,358</div>
+          <div id="annualKwh" class="sub">Annual: 6,972 kWh/yr</div>
         </div>
         <div class="kpi">
           <div class="lbl">Estimated System Cost</div>
-          <div id="sysCost" class="num">₹--</div>
-          <div id="paybackTxt" class="sub">Payback: -- yrs</div>
+          <div id="sysCost" class="num">₹2,37,600</div>
+          <div id="paybackTxt" class="sub">Payback: 4.5 yrs</div>
         </div>
         <div class="kpi">
           <div class="lbl">Shading & Angle Factor</div>
-          <div id="effFactor" class="num">--%</div>
-          <div id="shadeTxt" class="sub">Obstacle shadow: --%</div>
+          <div id="effFactor" class="num">90%</div>
+          <div id="shadeTxt" class="sub">Obstacle shadow: 10%</div>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    // ---------- STATE ----------
     const state = {
       lat: 25.2138,
       lon: 75.8648,
@@ -393,104 +385,101 @@
       obsDist: 12,
       panelCount: 8,
       panelTilt: 25,
-      panelAz: 180, // 180 = South, 0 = North, 90 = East, 270 = West
+      panelAz: 180,
       panelWp: 540,
-      simDate: new Date().toISOString().slice(0, 10),
-      minutesOfDay: 720, // 12:00
+      simDate: "2026-12-13",
+      minutesOfDay: 720,
       playing: false,
       heatmap: false,
       traceMode: false,
       tracedLatLngs: [],
-      psh: 5.4, // Peak Sun Hours equivalent
-      dataSource: "Regional Baseline"
+      psh: 5.4,
+      dataSource: "Latitude Model"
     };
     document.getElementById("simDate").value = state.simDate;
 
-    // ---------- MAP & ROOF CORNER TRACER ----------
-    const map = L.map("map").setView([state.lat, state.lon], 18);
-    const streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 20,
-      attribution: "&copy; OpenStreetMap"
-    });
-    const satLayer = L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      { maxZoom: 20, attribution: "&copy; Esri" }
-    ).addTo(map);
+    // Safe Map init
+    let map = null, pinMarker = null, tracePoly = null;
+    try {
+      if (typeof L !== "undefined") {
+        map = L.map("map").setView([state.lat, state.lon], 17);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 20, attribution: "&copy; Esri"
+        }).addTo(map);
+        pinMarker = L.circleMarker([state.lat, state.lon], {
+          radius: 7, color: "#f59e0b", fillColor: "#fbbf24", fillOpacity: 0.95
+        }).addTo(map);
+        tracePoly = L.polygon([], { color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.25 }).addTo(map);
 
-    let pinMarker = L.circleMarker([state.lat, state.lon], {
-      radius: 7, color: "#f59e0b", fillColor: "#fbbf24", fillOpacity: 0.9
-    }).addTo(map);
-    let tracePoly = L.polygon([], { color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.25 }).addTo(map);
+        map.on("click", (e) => {
+          if (!state.traceMode) {
+            setLocation(e.latlng.lat, e.latlng.lng, `Pin (${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)})`);
+            return;
+          }
+          if (state.tracedLatLngs.length >= 4) state.tracedLatLngs = [];
+          state.tracedLatLngs.push(e.latlng);
+          tracePoly.setLatLngs(state.tracedLatLngs);
+          document.getElementById("cornerCount").textContent = `${state.tracedLatLngs.length} corners`;
+          if (state.tracedLatLngs.length >= 3) {
+            const pts = state.tracedLatLngs;
+            const d01 = map.distance(pts[0], pts[1]);
+            const d12 = map.distance(pts[1], pts[2]);
+            state.bWidth = Math.max(4, Math.min(40, Number(d01.toFixed(1))));
+            state.bLength = Math.max(4, Math.min(40, Number(d12.toFixed(1))));
+            document.getElementById("bWidth").value = state.bWidth;
+            document.getElementById("bLength").value = state.bLength;
+            const center = tracePoly.getBounds().getCenter();
+            state.lat = Number(center.lat.toFixed(4));
+            state.lon = Number(center.lng.toFixed(4));
+            pinMarker.setLatLng(center);
+            document.getElementById("coordPill").textContent = `${state.lat.toFixed(4)}°, ${state.lon.toFixed(4)}°`;
+            recalculateAll();
+          }
+        });
+      }
+    } catch (err) {
+      console.warn("Map fallback active:", err);
+    }
 
     function setLocation(lat, lon, label) {
       state.lat = Number(lat.toFixed(4));
       state.lon = Number(lon.toFixed(4));
       if (label) state.placeName = label;
-      pinMarker.setLatLng([state.lat, state.lon]);
-      map.setView([state.lat, state.lon], Math.max(map.getZoom(), 18));
+      if (map && pinMarker) {
+        pinMarker.setLatLng([state.lat, state.lon]);
+        map.setView([state.lat, state.lon], Math.max(map.getZoom(), 17));
+      }
       document.getElementById("coordPill").textContent = `${state.lat.toFixed(4)}°, ${state.lon.toFixed(4)}°`;
-      // Hemisphere-aware default PSH estimate
       const absLat = Math.abs(state.lat);
       state.psh = Number(Math.max(3.2, Math.min(6.4, 6.2 - absLat * 0.032)).toFixed(2));
       state.dataSource = "Latitude Model";
       recalculateAll();
     }
 
-    map.on("click", (e) => {
-      if (!state.traceMode) {
-        setLocation(e.latlng.lat, e.latlng.lng, `Pin (${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)})`);
-        return;
-      }
-      if (state.tracedLatLngs.length >= 4) state.tracedLatLngs = [];
-      state.tracedLatLngs.push(e.latlng);
-      tracePoly.setLatLngs(state.tracedLatLngs);
-      document.getElementById("cornerCount").textContent = `${state.tracedLatLngs.length} corners`;
-
-      if (state.tracedLatLngs.length >= 3) {
-        const pts = state.tracedLatLngs;
-        const d01 = map.distance(pts[0], pts[1]);
-        const d12 = pts.length > 2 ? map.distance(pts[1], pts[2]) : d01;
-        const w = Math.max(4, Math.min(40, Number(d01.toFixed(1))));
-        const l = Math.max(4, Math.min(40, Number(d12.toFixed(1))));
-        state.bWidth = w;
-        state.bLength = l;
-        document.getElementById("bWidth").value = w;
-        document.getElementById("bLength").value = l;
-        const center = tracePoly.getBounds().getCenter();
-        state.lat = Number(center.lat.toFixed(4));
-        state.lon = Number(center.lng.toFixed(4));
-        pinMarker.setLatLng(center);
-        document.getElementById("coordPill").textContent = `${state.lat.toFixed(4)}°, ${state.lon.toFixed(4)}°`;
-        recalculateAll();
-      }
-    });
-
     document.getElementById("tabMap").onclick = () => {
       state.traceMode = false;
       document.getElementById("tabMap").classList.add("active");
       document.getElementById("tabTrace").classList.remove("active");
       document.getElementById("traceActions").style.display = "none";
-      document.getElementById("mapHint").innerHTML = "Click anywhere on the map to move your site, or switch to <b>Trace Real Roof Corners</b> to measure your actual roof.";
     };
     document.getElementById("tabTrace").onclick = () => {
       state.traceMode = true;
       state.tracedLatLngs = [];
-      tracePoly.setLatLngs([]);
-      map.setZoom(19);
+      if (tracePoly) tracePoly.setLatLngs([]);
+      if (map) map.setZoom(19);
       document.getElementById("tabTrace").classList.add("active");
       document.getElementById("tabMap").classList.remove("active");
       document.getElementById("traceActions").style.display = "flex";
       document.getElementById("cornerCount").textContent = "0 corners";
-      document.getElementById("mapHint").innerHTML = "Tap corners of your real roof on the satellite image to automatically set custom <b>Width</b> and <b>Length</b>.";
     };
     document.getElementById("undoCornerBtn").onclick = () => {
       state.tracedLatLngs.pop();
-      tracePoly.setLatLngs(state.tracedLatLngs);
+      if (tracePoly) tracePoly.setLatLngs(state.tracedLatLngs);
       document.getElementById("cornerCount").textContent = `${state.tracedLatLngs.length} corners`;
     };
     document.getElementById("clearCornersBtn").onclick = () => {
       state.tracedLatLngs = [];
-      tracePoly.setLatLngs([]);
+      if (tracePoly) tracePoly.setLatLngs([]);
       document.getElementById("cornerCount").textContent = "0 corners";
     };
 
@@ -502,10 +491,174 @@
         const data = await res.json();
         if (data && data[0]) {
           setLocation(parseFloat(data[0].lat), parseFloat(data[0].lon), data[0].display_name.split(",")[0]);
+        }
+      } catch {}
+    }
+    document.getElementById("searchBtn").onclick = searchPlace;
+    document.getElementById("placeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchPlace();
+    });
+    document.getElementById("gpsBtn").onclick = () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setLocation(pos.coords.latitude, pos.coords.longitude, "My Location"),
+        () => {}
+      );
+    };
+
+    document.getElementById("fetchIrradBtn").onclick = async () => {
+      document.getElementById("dataSrcTxt").textContent = "Syncing NASA...";
+      try {
+        const url = `https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude=${state.lon}&latitude=${state.lat}&format=JSON`;
+        const res = await fetch(url);
+        const json = await res.json();
+        const ann = json?.properties?.parameter?.ALLSKY_SFC_SW_DWN?.ANN;
+        if (typeof ann === "number" && ann > 0) {
+          state.psh = Number(ann.toFixed(2));
+          state.dataSource = "NASA POWER";
         } else {
-          alert("Location not found. Try another city or click directly on the map.");
+          state.dataSource = "Latitude Model";
         }
       } catch {
-        alert("Search network error. You can click directly on the map!");
+        state.dataSource = "Latitude Model";
       }
-    
+      recalculateAll();
+    };
+
+    // Safe Three.js setup
+    const canvas = document.getElementById("threeCanvas");
+    let renderer = null, scene = null, camera = null, sunLight = null, sunOrb = null;
+    let buildingGroup = null, panelsGroup = null, obstacleMesh = null;
+    let camTheta = 0.75, camPhi = 0.92, camDist = 34;
+
+    function updateCamera() {
+      if (!camera) return;
+      const targetY = state.bHeight * 0.45;
+      camera.position.set(
+        camDist * Math.sin(camPhi) * Math.sin(camTheta),
+        targetY + camDist * Math.cos(camPhi),
+        camDist * Math.sin(camPhi) * Math.cos(camTheta)
+      );
+      camera.lookAt(0, targetY, 0);
+    }
+
+    try {
+      if (typeof THREE !== "undefined") {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color("#060c18");
+        camera = new THREE.PerspectiveCamera(45, 1.5, 0.2, 300);
+        updateCamera();
+
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(140, 140),
+          new THREE.MeshStandardMaterial({ color: "#121f36", roughness: 0.9 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        const grid = new THREE.GridHelper(120, 24, "#2c4570", "#182742");
+        grid.position.y = 0.02;
+        scene.add(grid);
+
+        scene.add(new THREE.AmbientLight("#93c5fd", 0.75));
+        sunLight = new THREE.DirectionalLight("#fde68a", 2.4);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(1024, 1024);
+        const dCam = 35;
+        sunLight.shadow.camera.left = -dCam;
+        sunLight.shadow.camera.right = dCam;
+        sunLight.shadow.camera.top = dCam;
+        sunLight.shadow.camera.bottom = -dCam;
+        scene.add(sunLight);
+
+        sunOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(1.4, 16, 16),
+          new THREE.MeshBasicMaterial({ color: "#fbbf24" })
+        );
+        scene.add(sunOrb);
+
+        buildingGroup = new THREE.Group();
+        panelsGroup = new THREE.Group();
+        obstacleMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(5, 1, 5),
+          new THREE.MeshStandardMaterial({ color: "#475569", roughness: 0.7 })
+        );
+        obstacleMesh.castShadow = true;
+        obstacleMesh.receiveShadow = true;
+        scene.add(buildingGroup, panelsGroup, obstacleMesh);
+
+        let isDragging = false, prevX = 0, prevY = 0;
+        canvas.addEventListener("pointerdown", (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+        window.addEventListener("pointerup", () => { isDragging = false; });
+        window.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          camTheta -= (e.clientX - prevX) * 0.008;
+          camPhi = Math.max(0.22, Math.min(1.42, camPhi - (e.clientY - prevY) * 0.008));
+          prevX = e.clientX;
+          prevY = e.clientY;
+          updateCamera();
+        });
+        canvas.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          camDist = Math.max(12, Math.min(85, camDist + e.deltaY * 0.02));
+          updateCamera();
+        }, { passive: false });
+      }
+    } catch (err) {
+      console.warn("3D init fallback:", err);
+    }
+
+    function rebuildBuildingAndPanels() {
+      if (!buildingGroup || !panelsGroup || !obstacleMesh || typeof THREE === "undefined") return;
+      buildingGroup.clear();
+      panelsGroup.clear();
+
+      const w = state.bWidth, l = state.bLength, h = state.bHeight;
+      buildingGroup.rotation.y = THREE.MathUtils.degToRad(state.bRot);
+
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: state.heatmap ? "#f97316" : "#2b4269",
+        roughness: 0.65
+      });
+      const roofMat = new THREE.MeshStandardMaterial({
+        color: state.heatmap ? "#ef4444" : "#3b598a",
+        roughness: 0.55
+      });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), wallMat);
+      body.position.y = h / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      buildingGroup.add(body);
+
+      let roofTopY = h + 0.35;
+      if (state.roofType === "flat") {
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.35, l + 0.3), roofMat);
+        slab.position.y = h + 0.175;
+        slab.castShadow = true;
+        slab.receiveShadow = true;
+        buildingGroup.add(slab);
+      } else {
+        const pitchRad = THREE.MathUtils.degToRad(Math.min(35, state.roofPitch));
+        const ridgeH = Math.max(0.6, (w / 2) * Math.tan(pitchRad));
+        const shape = new THREE.Shape();
+        shape.moveTo(-w / 2, 0);
+        shape.lineTo(w / 2, 0);
+        shape.lineTo(0, ridgeH);
+        shape.closePath();
+        const prism = new THREE.Mesh(
+          new THREE.ExtrudeGeometry(shape, { depth: l, bevelEnabled: false }),
+          roofMat
+        );
+        prism.position.set(0, h, -l / 2);
+        prism.castShadow = true;
+        prism.receiveShadow = true;
+        buildingGroup.add(prism);
+        roofTopY = h + ridgeH * 0.65;
+      }
+
+      const cols 
