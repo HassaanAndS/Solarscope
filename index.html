@@ -868,4 +868,51 @@
       playBtn.textContent = state.playing ? "Pause" : "Play";
     };
 
-    document.
+    document.getElementById("reportBtn").onclick = () => {
+      const txt = [
+        "SOLARSCOPE 3D — SIMULATION SUMMARY",
+        `Location: ${state.placeName} (${state.lat}, ${state.lon})`,
+        `Date: ${state.simDate} | Source: ${state.dataSource}`,
+        `Building: ${state.bWidth}m x ${state.bLength}m, height ${state.bHeight}m, roof ${state.roofType}`,
+        `Panels: ${state.panelCount} x ${state.panelWp}Wp, tilt ${state.panelTilt}deg, azimuth ${state.panelAz}deg`,
+        `Daily Output: ${document.getElementById("dailyKwh").textContent}`,
+        `Monthly Savings: ${document.getElementById("monthlySave").textContent}`,
+        `Estimated Cost: ${document.getElementById("sysCost").textContent}`
+      ].join("\n");
+      const blob = new Blob([txt], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "solarscope-report.txt";
+      a.click();
+    };
+
+    function resizeRenderer() {
+      if (!renderer || !camera) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(320, Math.floor(rect.height));
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", resizeRenderer);
+    resizeRenderer();
+    recalculateAll();
+
+    let lastTick = 0;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (state.playing && now - lastTick > 70) {
+        lastTick = now;
+        state.minutesOfDay = state.minutesOfDay >= 1140 ? 360 : state.minutesOfDay + 5;
+        timeSlider.value = state.minutesOfDay;
+        updateSunAndShadows();
+      }
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
