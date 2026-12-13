@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SolarScope — 3D Solar Digital Twin & Potential Simulator</title>
+  <title>SolarScope 3D — Smart Rooftop Solar Digital Twin</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
-      --bg: #070d19;
-      --panel: #0e1729;
-      --panel-2: #14213b;
-      --border: #233558;
-      --text: #eef4ff;
-      --muted: #93a7c8;
+      --bg: #050914;
+      --panel: rgba(13, 21, 38, 0.86);
+      --panel-solid: #0d1526;
+      --panel-2: #15223d;
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(245, 158, 11, 0.4);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #f59e0b;
-      --accent-2: #38bdf8;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --cyan: #38bdf8;
       --ok: #22c55e;
       --warn: #fb7185;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #0f1e3d 0%, #050914 55%);
       color: var(--text);
       line-height: 1.45;
       min-height: 100vh;
@@ -34,54 +37,64 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: rgba(14, 23, 41, 0.96);
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(8, 14, 28, 0.9);
       border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
       position: sticky;
       top: 0;
       z-index: 40;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
-      display: grid; place-items: center; font-weight: 800; color: #08101e;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #ea580c);
+      box-shadow: 0 0 20px var(--accent-glow);
+      display: grid; place-items: center; font-size: 1.2rem; font-weight: 800; color: #08101e;
     }
-    .brand h1 { font-size: 1.1rem; }
-    .brand p { font-size: 0.75rem; color: var(--muted); }
+    .brand h1 {
+      font-size: 1.18rem; font-weight: 800; letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #fff, #fde68a);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 0.76rem; color: var(--muted); }
     .loc-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 320px; max-width: 620px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 320px; max-width: 640px;
     }
     input, select, button {
       font-family: inherit;
       font-size: 0.88rem;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 10px;
+      padding: 8px 12px;
+      transition: all 0.16s ease;
     }
     input[type="text"], input[type="date"] { flex: 1 1 150px; min-width: 130px; }
+    input:focus, select:focus { outline: none; border-color: var(--cyan); }
     button { cursor: pointer; font-weight: 600; }
-    button:hover { background: #1c2e52; }
+    button:hover { background: #1d3054; transform: translateY(-1px); }
     button.primary {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #09101d;
       border: none;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
     }
+    button.primary:hover { filter: brightness(1.07); }
     button.cyan {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.42);
       color: #7dd3fc;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: minmax(320px, 410px) 1fr;
-      gap: 14px;
-      padding: 14px;
-      max-width: 1600px;
+      grid-template-columns: minmax(330px, 430px) 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1640px;
       margin: 0 auto;
     }
     @media (max-width: 980px) {
@@ -91,19 +104,23 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      position: relative;
-      z-index: 1;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
     .card-title {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.92rem; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.94rem; font-weight: 700; margin-bottom: 11px; color: #f8fafc;
     }
     .pill {
-      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+    .pill.gold {
+      background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.38);
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -114,46 +131,66 @@
     .ctrl label span.val { color: var(--accent); font-weight: 700; }
     input[type="range"] { padding: 0; accent-color: var(--accent); background: transparent; border: none; }
 
+    .panel-stepper {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(9, 15, 29, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .step-controls { display: flex; align-items: center; gap: 6px; }
+    .step-btn {
+      width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
+      font-size: 1.05rem; font-weight: 800; border-radius: 8px;
+    }
+    .num-input {
+      width: 68px; text-align: center; font-weight: 800; color: #fcd34d; padding: 6px;
+    }
+
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .tab-btn { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; background: var(--panel-2); }
+    .tab-btn { padding: 6px 11px; font-size: 0.8rem; border-radius: 9px; background: var(--panel-2); }
     .tab-btn.active { background: var(--accent); color: #09101d; border-color: var(--accent); }
 
-    #map { height: 250px; width: 100%; border-radius: 10px; z-index: 1; }
+    #map { height: 240px; width: 100%; border-radius: 12px; z-index: 1; border: 1px solid var(--border); }
     .hint { font-size: 0.75rem; color: var(--muted); margin-top: 7px; }
 
     .stage-wrap {
       position: relative;
-      background: #050a14;
+      background: radial-gradient(circle at 50% 25%, #0c1933 0%, #040812 80%);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
-      height: 440px;
+      height: 450px;
       touch-action: none;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
     }
     @media (min-width: 981px) {
-      .stage-wrap { height: 540px; }
+      .stage-wrap { height: 560px; }
     }
     #threeCanvas { width: 100%; height: 100%; display: block; }
 
     .overlay-top {
-      position: absolute; top: 10px; left: 10px; right: 10px;
+      position: absolute; top: 12px; left: 12px; right: 12px;
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       pointer-events: none;
     }
     .badge-box {
       pointer-events: auto;
-      background: rgba(10, 18, 34, 0.88);
+      background: rgba(8, 15, 30, 0.86);
       border: 1px solid var(--border);
-      padding: 7px 11px;
-      border-radius: 10px;
+      backdrop-filter: blur(10px);
+      padding: 8px 12px;
+      border-radius: 12px;
       font-size: 0.76rem;
     }
     .time-bar {
-      position: absolute; bottom: 10px; left: 10px; right: 10px;
-      background: rgba(10, 18, 34, 0.9);
+      position: absolute; bottom: 12px; left: 12px; right: 12px;
+      background: rgba(8, 15, 30, 0.9);
       border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 14px;
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     }
     .time-bar input[type="range"] { flex: 1 1 160px; }
@@ -161,8 +198,8 @@
     .kpis {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
+      gap: 12px;
+      margin-top: 14px;
     }
     @media (min-width: 640px) {
       .kpis { grid-template-columns: repeat(4, 1fr); }
@@ -170,25 +207,60 @@
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 13px;
+      backdrop-filter: blur(10px);
     }
     .kpi .lbl { font-size: 0.74rem; color: var(--muted); }
-    .kpi .num { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-top: 3px; }
-    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .kpi .num { font-size: 1.24rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
 
     .advisor-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.82rem;
       color: #dbeafe;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .status-ok { color: var(--ok); font-weight: 700; }
     .status-warn { color: var(--warn); font-weight: 700; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    /* OVERFLOW WARNING MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #0f192e;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h3 { font-size: 1.05rem; color: #fcd34d; margin-bottom: 8px; }
+    .modal-card p { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 14px; line-height: 1.5; }
+    .modal-stats {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #fde68a;
+      margin-bottom: 16px;
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   </style>
 </head>
 <body>
@@ -197,17 +269,18 @@
       <div class="brand-badge">☀️</div>
       <div>
         <h1>SolarScope 3D</h1>
-        <p>Custom Rooftop Dimensions • Sun & Shadow Twin • Free Open Data</p>
+        <p>Smart Roof-Fit Optimizer • Live Sun & Shadow Twin • Open Solar Data</p>
       </div>
     </div>
     <div class="loc-bar">
-      <input id="placeInput" type="text" placeholder="Search city (e.g., Kota, Jaipur, Mumbai)..." />
+      <input id="placeInput" type="text" placeholder="Search city or area (e.g., Kota, Jaipur, Delhi)..." />
       <button id="searchBtn" class="cyan">Search</button>
       <button id="gpsBtn">My Location</button>
     </div>
   </header>
 
   <main class="layout">
+    <!-- LEFT CONTROLS -->
     <section>
       <div class="card">
         <div class="card-title">
@@ -220,7 +293,7 @@
         </div>
         <div id="map"></div>
         <div id="mapHint" class="hint">
-          Tap the map to move your site, or switch to <b>Trace Real Roof Corners</b> to tap corners on satellite view.
+          Tap the map to set your location, or use <b>Trace Real Roof Corners</b> on satellite imagery to auto-size your roof and calculate optimal solar panels.
         </div>
         <div id="traceActions" class="btn-row" style="display:none;">
           <button id="undoCornerBtn">Undo Corner</button>
@@ -267,38 +340,53 @@
         </div>
         <div class="grid-2">
           <div class="ctrl">
-            <label>Shade Obstacle (m) <span id="obsVal" class="val">8.0 m</span></label>
-            <input id="obsHeight" type="range" min="0" max="25" step="0.5" value="8" />
+            <label>Shade Obstacle (m) <span id="obsVal" class="val">6.0 m</span></label>
+            <input id="obsHeight" type="range" min="0" max="25" step="0.5" value="6" />
           </div>
           <div class="ctrl">
-            <label>Obstacle Dist (m) <span id="obsDistVal" class="val">12 m</span></label>
-            <input id="obsDist" type="range" min="4" max="35" step="1" value="12" />
+            <label>Obstacle Dist (m) <span id="obsDistVal" class="val">14 m</span></label>
+            <input id="obsDist" type="range" min="4" max="35" step="1" value="14" />
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>3. Solar Panels (Independent!)</span>
-          <span id="capPill" class="pill">4.32 kW</span>
+          <span>3. Smart Solar Array</span>
+          <span id="capPill" class="pill gold">Optimal: 24 Panels</span>
         </div>
-        <div class="grid-2">
-          <div class="ctrl">
-            <label>Panel Count <span id="cntVal" class="val">8</span></label>
-            <input id="panelCount" type="range" min="1" max="40" step="1" value="8" />
+
+        <div class="panel-stepper">
+          <div>
+            <div style="font-size:0.8rem; font-weight:700;">Solar Panels (540W each)</div>
+            <div id="fitBadge" style="font-size:0.72rem; color:var(--ok);">Optimal spacing for your roof</div>
           </div>
+          <div class="step-controls">
+            <button id="decPanelBtn" class="step-btn" title="Reduce panels">−</button>
+            <input id="panelNumInput" class="num-input" type="number" min="1" max="120" value="24" />
+            <button id="incPanelBtn" class="step-btn" title="Add panels">+</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <label>Adjust Panel Count <span id="cntVal" class="val">24 (12.96 kW)</span></label>
+          <input id="panelCount" type="range" min="1" max="100" step="1" value="24" />
+        </div>
+
+        <div class="grid-2">
           <div class="ctrl">
             <label>Panel Tilt (°) <span id="tiltVal" class="val">25°</span></label>
             <input id="panelTilt" type="range" min="0" max="60" step="1" value="25" />
           </div>
-        </div>
-        <div class="ctrl">
-          <label>Panel Azimuth (180° = South) <span id="azVal" class="val">180° (S)</span></label>
-          <input id="panelAz" type="range" min="0" max="359" step="1" value="180" />
+          <div class="ctrl">
+            <label>Azimuth (180°=S) <span id="azVal" class="val">180° (S)</span></label>
+            <input id="panelAz" type="range" min="0" max="359" step="1" value="180" />
+          </div>
         </div>
         <div class="btn-row">
-          <button id="autoAlignBtn" class="primary">Auto-Align to Sun</button>
-          <button id="heatmapBtn" class="cyan">Heatmap: OFF</button>
+          <button id="resetOptimalBtn" class="cyan">Reset to Roof Optimal</button>
+          <button id="autoAlignBtn" class="primary">Auto-Align Sun</button>
+          <button id="heatmapBtn">Heatmap: OFF</button>
         </div>
       </div>
 
@@ -319,12 +407,13 @@
         </div>
         <div class="btn-row">
           <button id="fetchIrradBtn">Sync NASA Data</button>
-          <button id="reportBtn">Download (.txt)</button>
+          <button id="reportBtn">Download Report (.txt)</button>
         </div>
         <div id="advisorBox" class="advisor-box">Ready.</div>
       </div>
     </section>
 
+    <!-- RIGHT 3D STAGE & METRICS -->
     <section>
       <div class="stage-wrap">
         <canvas id="threeCanvas"></canvas>
@@ -348,27 +437,45 @@
       <div class="kpis">
         <div class="kpi">
           <div class="lbl">Est. Daily Generation</div>
-          <div id="dailyKwh" class="num">19.1 kWh</div>
-          <div id="instKw" class="sub">Instant: 3.41 kW</div>
+          <div id="dailyKwh" class="num">-- kWh</div>
+          <div id="instKw" class="sub">Instant: -- kW</div>
         </div>
         <div class="kpi">
           <div class="lbl">Est. Monthly Savings</div>
-          <div id="monthlySave" class="num">₹4,358</div>
-          <div id="annualKwh" class="sub">Annual: 6,972 kWh/yr</div>
+          <div id="monthlySave" class="num">₹--</div>
+          <div id="annualKwh" class="sub">Annual: -- kWh/yr</div>
         </div>
         <div class="kpi">
           <div class="lbl">Estimated System Cost</div>
-          <div id="sysCost" class="num">₹2,37,600</div>
-          <div id="paybackTxt" class="sub">Payback: 4.5 yrs</div>
+          <div id="sysCost" class="num">₹--</div>
+          <div id="paybackTxt" class="sub">Payback: -- yrs</div>
         </div>
         <div class="kpi">
-          <div class="lbl">Shading & Angle Factor</div>
-          <div id="effFactor" class="num">90%</div>
-          <div id="shadeTxt" class="sub">Obstacle shadow: 10%</div>
+          <div class="lbl">Array Efficiency</div>
+          <div id="effFactor" class="num">--%</div>
+          <div id="shadeTxt" class="sub">Packing & shade: --</div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- OVERFLOW WARNING MODAL -->
+  <div id="overflowModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>⚠️ Extra Panels Will Reduce Efficiency</h3>
+      <p>
+        Your roof's optimal limit with proper row spacing and maintenance walkways is
+        <b id="modalOptCount">24</b> panels. Adding <b id="modalReqCount">30</b> panels requires tight high-density packing, which increases inter-row shading and reduces per-panel efficiency.
+      </p>
+      <div id="modalImpactText" class="modal-stats">
+        Estimated packing efficiency loss: ~8% • High-density grid layout will be applied.
+      </div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn">Keep Optimal (<span id="modalKeepNum">24</span>)</button>
+        <button id="modalConfirmBtn" class="primary">Continue Anyway (Max-Efficiency Pack)</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const state = {
@@ -381,9 +488,12 @@
       bRot: 0,
       roofType: "flat",
       roofPitch: 15,
-      obsHeight: 8,
-      obsDist: 12,
-      panelCount: 8,
+      obsHeight: 6,
+      obsDist: 14,
+      panelCount: 24,
+      optimalPanels: 24,
+      overflowApproved: false,
+      pendingCount: null,
       panelTilt: 25,
       panelAz: 180,
       panelWp: 540,
@@ -397,6 +507,75 @@
       dataSource: "Latitude Model"
     };
     document.getElementById("simDate").value = state.simDate;
+
+    // Calculate optimal panels for given roof dimensions (standard 2.2m x 1.1m module + ~1.4x spacing/setback factor)
+    function computeOptimalPanels(w, l) {
+      const usableW = Math.max(2, w - 1.2);
+      const usableL = Math.max(2, l - 1.2);
+      const cols = Math.max(1, Math.floor(usableW / 1.35));
+      const rows = Math.max(1, Math.floor(usableL / 2.65));
+      return Math.max(2, cols * rows);
+    }
+
+    function syncOptimalCount(autoSetCount = true) {
+      const opt = computeOptimalPanels(state.bWidth, state.bLength);
+      state.optimalPanels = opt;
+      if (autoSetCount) {
+        state.panelCount = opt;
+        state.overflowApproved = false;
+      } else if (state.panelCount <= opt) {
+        state.overflowApproved = false;
+      }
+      document.getElementById("panelCount").max = Math.max(60, opt * 2);
+      document.getElementById("panelNumInput").max = Math.max(80, opt * 2);
+    }
+
+    function requestPanelCount(desiredRaw) {
+      const desired = Math.max(1, Math.min(160, Math.round(desiredRaw || 1)));
+      // Reducing panels or staying within optimal limit: never show warning prompt
+      if (desired <= state.optimalPanels) {
+        state.panelCount = desired;
+        state.overflowApproved = false;
+        recalculateAll();
+        return;
+      }
+      // Exceeding optimal limit: prompt once before switching to high-density max-efficiency pack
+      if (!state.overflowApproved) {
+        state.pendingCount = desired;
+        const extraRatio = (desired - state.optimalPanels) / state.optimalPanels;
+        const estLoss = Math.min(28, Math.round(extraRatio * 22 + 4));
+        document.getElementById("modalOptCount").textContent = state.optimalPanels;
+        document.getElementById("modalReqCount").textContent = desired;
+        document.getElementById("modalKeepNum").textContent = state.optimalPanels;
+        document.getElementById("modalImpactText").textContent =
+          `Packing ${desired} panels on a ${state.bWidth.toFixed(1)}m × ${state.bLength.toFixed(1)}m roof reduces row spacing and lowers efficiency by ~${estLoss}%. We will arrange them in the highest-efficiency grid possible.`;
+        document.getElementById("overflowModal").classList.add("open");
+        // Keep UI inputs aligned with current confirmed count until user chooses
+        document.getElementById("panelCount").value = state.panelCount;
+        document.getElementById("panelNumInput").value = state.panelCount;
+        return;
+      }
+      state.panelCount = desired;
+      recalculateAll();
+    }
+
+    document.getElementById("modalCancelBtn").onclick = () => {
+      document.getElementById("overflowModal").classList.remove("open");
+      state.panelCount = state.optimalPanels;
+      state.overflowApproved = false;
+      state.pendingCount = null;
+      recalculateAll();
+    };
+
+    document.getElementById("modalConfirmBtn").onclick = () => {
+      document.getElementById("overflowModal").classList.remove("open");
+      state.overflowApproved = true;
+      if (state.pendingCount !== null) {
+        state.panelCount = state.pendingCount;
+        state.pendingCount = null;
+      }
+      recalculateAll();
+    };
 
     // Safe Map init
     let map = null, pinMarker = null, tracePoly = null;
@@ -433,6 +612,7 @@
             state.lon = Number(center.lng.toFixed(4));
             pinMarker.setLatLng(center);
             document.getElementById("coordPill").textContent = `${state.lat.toFixed(4)}°, ${state.lon.toFixed(4)}°`;
+            syncOptimalCount(true);
             recalculateAll();
           }
         });
@@ -548,19 +728,19 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true;
         scene = new THREE.Scene();
-        scene.background = new THREE.Color("#060c18");
+        scene.background = new THREE.Color("#050a16");
         camera = new THREE.PerspectiveCamera(45, 1.5, 0.2, 300);
         updateCamera();
 
         const ground = new THREE.Mesh(
-          new THREE.PlaneGeometry(140, 140),
-          new THREE.MeshStandardMaterial({ color: "#121f36", roughness: 0.9 })
+          new THREE.PlaneGeometry(150, 150),
+          new THREE.MeshStandardMaterial({ color: "#0f1b30", roughness: 0.92 })
         );
         ground.rotation.x = -Math.PI / 2;
         ground.receiveShadow = true;
         scene.add(ground);
 
-        const grid = new THREE.GridHelper(120, 24, "#2c4570", "#182742");
+        const grid = new THREE.GridHelper(130, 26, "#28416b", "#14223b");
         grid.position.y = 0.02;
         scene.add(grid);
 
@@ -568,7 +748,7 @@
         sunLight = new THREE.DirectionalLight("#fde68a", 2.4);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.set(1024, 1024);
-        const dCam = 35;
+        const dCam = 38;
         sunLight.shadow.camera.left = -dCam;
         sunLight.shadow.camera.right = dCam;
         sunLight.shadow.camera.top = dCam;
@@ -576,7 +756,7 @@
         scene.add(sunLight);
 
         sunOrb = new THREE.Mesh(
-          new THREE.SphereGeometry(1.4, 16, 16),
+          new THREE.SphereGeometry(1.5, 16, 16),
           new THREE.MeshBasicMaterial({ color: "#fbbf24" })
         );
         scene.add(sunOrb);
@@ -604,7 +784,7 @@
         });
         canvas.addEventListener("wheel", (e) => {
           e.preventDefault();
-          camDist = Math.max(12, Math.min(85, camDist + e.deltaY * 0.02));
+          camDist = Math.max(12, Math.min(90, camDist + e.deltaY * 0.02));
           updateCamera();
         }, { passive: false });
       }
@@ -621,11 +801,11 @@
       buildingGroup.rotation.y = THREE.MathUtils.degToRad(state.bRot);
 
       const wallMat = new THREE.MeshStandardMaterial({
-        color: state.heatmap ? "#f97316" : "#2b4269",
+        color: state.heatmap ? "#f97316" : "#253b61",
         roughness: 0.65
       });
       const roofMat = new THREE.MeshStandardMaterial({
-        color: state.heatmap ? "#ef4444" : "#3b598a",
+        color: state.heatmap ? "#ef4444" : "#365382",
         roughness: 0.55
       });
 
@@ -661,14 +841,26 @@
         roofTopY = h + ridgeH * 0.65;
       }
 
-      const cols = Math.min(8, Math.max(1, Math.ceil(Math.sqrt(state.panelCount * (w / l)))));
-      const rows = Math.ceil(state.panelCount / cols);
-      const pW = Math.min(1.7, Math.max(0.9, (w * 0.75) / cols));
-      const pD = Math.min(1.1, Math.max(0.7, (l * 0.75) / rows));
+      // Max-efficiency grid packing across available roof area
+      const isOverpacked = state.panelCount > state.optimalPanels;
+      const edgeMargin = isOverpacked ? 0.25 : 0.75;
+      const usableW = Math.max(1.5, w - edgeMargin * 2);
+      const usableL = Math.max(1.5, l - edgeMargin * 2);
+
+      const aspect = usableW / usableL;
+      const cols = Math.max(1, Math.ceil(Math.sqrt(state.panelCount * aspect)));
+      const rows = Math.max(1, Math.ceil(state.panelCount / cols));
+
+      const gapX = isOverpacked ? 0.08 : 0.24;
+      const gapZ = isOverpacked ? 0.12 : 0.38;
+
+      const pW = Math.min(1.35, Math.max(0.45, (usableW - gapX * (cols - 1)) / cols));
+      const pD = Math.min(2.1, Math.max(0.55, (usableL - gapZ * (rows - 1)) / rows));
+
       const panelMat = new THREE.MeshStandardMaterial({
-        color: state.heatmap ? "#facc15" : "#0ea5e9",
-        metalness: 0.4,
-        roughness: 0.25
+        color: state.heatmap ? "#facc15" : isOverpacked ? "#38bdf8" : "#0284c7",
+        metalness: 0.45,
+        roughness: 0.22
       });
 
       const yawForScene = THREE.MathUtils.degToRad(state.panelAz) - Math.PI;
@@ -676,13 +868,12 @@
 
       let placed = 0;
       for (let r = 0; r < rows && placed < state.panelCount; r++) {
-        for (let c = 0; c < cols && placed < state.panelCount; c++) {
+        const itemsInThisRow = Math.min(cols, state.panelCount - placed);
+        for (let c = 0; c < itemsInThisRow; c++) {
           const panel = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.08, pD), panelMat);
-          panel.position.set(
-            (c - (cols - 1) / 2) * (pW + 0.35),
-            roofTopY + 0.35,
-            (r - (rows - 1) / 2) * (pD + 0.45)
-          );
+          const ox = (c - (itemsInThisRow - 1) / 2) * (pW + gapX);
+          const oz = (r - (rows - 1) / 2) * (pD + gapZ);
+          panel.position.set(ox, roofTopY + 0.35, oz);
           panel.rotation.order = "YXZ";
           panel.rotation.y = yawForScene;
           panel.rotation.x = tiltRad;
@@ -715,7 +906,7 @@
       } catch {}
 
       if (sunLight && sunOrb) {
-        const radius = 48;
+        const radius = 52;
         const sx = -radius * Math.cos(altRad) * Math.sin(sunAzScene);
         const sy = radius * Math.sin(altRad);
         const sz = radius * Math.cos(altRad) * Math.cos(sunAzScene);
@@ -742,7 +933,11 @@
       document.getElementById("pitchVal").textContent = `${state.roofPitch}°`;
       document.getElementById("obsVal").textContent = `${state.obsHeight.toFixed(1)} m`;
       document.getElementById("obsDistVal").textContent = `${state.obsDist} m`;
-      document.getElementById("cntVal").textContent = `${state.panelCount}`;
+
+      const kw = (state.panelCount * state.panelWp) / 1000;
+      document.getElementById("cntVal").textContent = `${state.panelCount} (${kw.toFixed(2)} kW)`;
+      document.getElementById("panelCount").value = state.panelCount;
+      document.getElementById("panelNumInput").value = state.panelCount;
       document.getElementById("tiltVal").textContent = `${state.panelTilt}°`;
 
       const dirName = state.panelAz >= 155 && state.panelAz <= 205 ? "S"
@@ -752,9 +947,24 @@
 
       const roofArea = state.bWidth * state.bLength;
       document.getElementById("areaPill").textContent = `Roof: ${roofArea.toFixed(0)} m²`;
+      document.getElementById("capPill").textContent = `Optimal: ${state.optimalPanels} Panels`;
 
-      const kw = (state.panelCount * state.panelWp) / 1000;
-      document.getElementById("capPill").textContent = `${kw.toFixed(2)} kW`;
+      // Packing penalty only if user insisted on exceeding optimal roof limit
+      const isOverpacked = state.panelCount > state.optimalPanels;
+      const overRatio = isOverpacked ? (state.panelCount - state.optimalPanels) / state.optimalPanels : 0;
+      const packingFactor = isOverpacked ? Math.max(0.72, 1 - overRatio * 0.22) : 1.0;
+
+      const fitBadge = document.getElementById("fitBadge");
+      if (isOverpacked) {
+        fitBadge.textContent = `High-density pack (+${state.panelCount - state.optimalPanels} extra, -${Math.round((1 - packingFactor) * 100)}% eff)`;
+        fitBadge.style.color = "var(--accent)";
+      } else if (state.panelCount < state.optimalPanels) {
+        fitBadge.textContent = `Budget layout (${state.panelCount}/${state.optimalPanels} optimal slots used)`;
+        fitBadge.style.color = "var(--cyan)";
+      } else {
+        fitBadge.textContent = `Optimal spacing for your roof (${state.optimalPanels} panels)`;
+        fitBadge.style.color = "var(--ok)";
+      }
 
       const idealAz = state.lat >= 0 ? 180 : 0;
       let azDiff = Math.abs(state.panelAz - idealAz);
@@ -769,7 +979,7 @@
         : 0;
       const shadeFactor = 1 - rawShade;
 
-      const combinedFactor = azFactor * tiltFactor * shadeFactor;
+      const combinedFactor = azFactor * tiltFactor * shadeFactor * packingFactor;
       const pr = 0.82;
       const dailyKwh = kw * state.psh * combinedFactor * pr;
       const annualKwh = dailyKwh * 365;
@@ -794,7 +1004,9 @@
       document.getElementById("sysCost").textContent = `₹${Math.round(sysCost).toLocaleString("en-IN")}`;
       document.getElementById("paybackTxt").textContent = `Payback: ${payback.toFixed(1)} yrs`;
       document.getElementById("effFactor").textContent = `${Math.round(combinedFactor * 100)}%`;
-      document.getElementById("shadeTxt").textContent = `Obstacle shadow: ${Math.round(rawShade * 100)}%`;
+      document.getElementById("shadeTxt").textContent = isOverpacked
+        ? `Dense pack: -${Math.round((1 - packingFactor) * 100)}%`
+        : `Obstacle shade: ${Math.round(rawShade * 100)}%`;
 
       const alignEl = document.getElementById("alignStatus");
       if (azDiff <= 25) {
@@ -810,26 +1022,52 @@
 
       document.getElementById("advisorBox").innerHTML =
         `<b>${state.placeName}</b> (${state.bWidth.toFixed(1)}m × ${state.bLength.toFixed(1)}m): ` +
-        `Panels at <b>${state.panelAz}° (${dirName})</b>, tilt <b>${state.panelTilt}°</b>. ` +
-        (azDiff > 45
-          ? `Click <b>Auto-Align to Sun</b> to aim toward ${idealAz}° for better output.`
-          : `Good sun alignment! Watch the 3D shadow slider across the day.`);
+        `Recommended roof capacity is <b>${state.optimalPanels} panels (${((state.optimalPanels * state.panelWp) / 1000).toFixed(2)} kW)</b>. ` +
+        (isOverpacked
+          ? `Running <b>${state.panelCount} panels</b> in high-density mode (${Math.round(packingFactor * 100)}% spacing efficiency).`
+          : `You can reduce panels for a lower budget or add extra anytime.`);
 
       rebuildBuildingAndPanels();
     }
 
-    const bindings = [
-      ["bWidth", "bWidth"], ["bLength", "bLength"], ["bHeight", "bHeight"],
-      ["bRot", "bRot"], ["roofPitch", "roofPitch"], ["obsHeight", "obsHeight"],
-      ["obsDist", "obsDist"], ["panelCount", "panelCount"], ["panelTilt", "panelTilt"],
-      ["panelAz", "panelAz"]
-    ];
-    for (const [id, key] of bindings) {
+    // Building dimension sliders auto-update optimal panel count
+    for (const [id, key] of [["bWidth", "bWidth"], ["bLength", "bLength"]]) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state[key] = parseFloat(e.target.value);
+        syncOptimalCount(true);
+        recalculateAll();
+      });
+    }
+
+    for (const [id, key] of [
+      ["bHeight", "bHeight"], ["bRot", "bRot"], ["roofPitch", "roofPitch"],
+      ["obsHeight", "obsHeight"], ["obsDist", "obsDist"],
+      ["panelTilt", "panelTilt"], ["panelAz", "panelAz"]
+    ]) {
       document.getElementById(id).addEventListener("input", (e) => {
         state[key] = parseFloat(e.target.value);
         recalculateAll();
       });
     }
+
+    // Panel count slider, stepper buttons, and direct number box
+    document.getElementById("panelCount").addEventListener("input", (e) => {
+      requestPanelCount(parseInt(e.target.value, 10));
+    });
+    document.getElementById("panelNumInput").addEventListener("change", (e) => {
+      requestPanelCount(parseInt(e.target.value, 10));
+    });
+    document.getElementById("decPanelBtn").onclick = () => {
+      requestPanelCount(state.panelCount - 1);
+    };
+    document.getElementById("incPanelBtn").onclick = () => {
+      requestPanelCount(state.panelCount + 1);
+    };
+    document.getElementById("resetOptimalBtn").onclick = () => {
+      syncOptimalCount(true);
+      recalculateAll();
+    };
+
     document.getElementById("roofType").addEventListener("change", (e) => {
       state.roofType = e.target.value;
       recalculateAll();
@@ -874,7 +1112,8 @@
         `Location: ${state.placeName} (${state.lat}, ${state.lon})`,
         `Date: ${state.simDate} | Source: ${state.dataSource}`,
         `Building: ${state.bWidth}m x ${state.bLength}m, height ${state.bHeight}m, roof ${state.roofType}`,
-        `Panels: ${state.panelCount} x ${state.panelWp}Wp, tilt ${state.panelTilt}deg, azimuth ${state.panelAz}deg`,
+        `Optimal Roof Panels: ${state.optimalPanels} | Installed Panels: ${state.panelCount} x ${state.panelWp}Wp`,
+        `Tilt: ${state.panelTilt}deg | Azimuth: ${state.panelAz}deg`,
         `Daily Output: ${document.getElementById("dailyKwh").textContent}`,
         `Monthly Savings: ${document.getElementById("monthlySave").textContent}`,
         `Estimated Cost: ${document.getElementById("sysCost").textContent}`
@@ -897,6 +1136,7 @@
     }
     window.addEventListener("resize", resizeRenderer);
     resizeRenderer();
+    syncOptimalCount(true);
     recalculateAll();
 
     let lastTick = 0;
