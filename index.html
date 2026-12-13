@@ -661,4 +661,211 @@
         roofTopY = h + ridgeH * 0.65;
       }
 
-      const cols 
+      const cols = Math.min(8, Math.max(1, Math.ceil(Math.sqrt(state.panelCount * (w / l)))));
+      const rows = Math.ceil(state.panelCount / cols);
+      const pW = Math.min(1.7, Math.max(0.9, (w * 0.75) / cols));
+      const pD = Math.min(1.1, Math.max(0.7, (l * 0.75) / rows));
+      const panelMat = new THREE.MeshStandardMaterial({
+        color: state.heatmap ? "#facc15" : "#0ea5e9",
+        metalness: 0.4,
+        roughness: 0.25
+      });
+
+      const yawForScene = THREE.MathUtils.degToRad(state.panelAz) - Math.PI;
+      const tiltRad = THREE.MathUtils.degToRad(state.panelTilt);
+
+      let placed = 0;
+      for (let r = 0; r < rows && placed < state.panelCount; r++) {
+        for (let c = 0; c < cols && placed < state.panelCount; c++) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.08, pD), panelMat);
+          panel.position.set(
+            (c - (cols - 1) / 2) * (pW + 0.35),
+            roofTopY + 0.35,
+            (r - (rows - 1) / 2) * (pD + 0.45)
+          );
+          panel.rotation.order = "YXZ";
+          panel.rotation.y = yawForScene;
+          panel.rotation.x = tiltRad;
+          panel.castShadow = true;
+          panel.receiveShadow = true;
+          panelsGroup.add(panel);
+          placed++;
+        }
+      }
+
+      const obsH = Math.max(0.2, state.obsHeight);
+      obstacleMesh.scale.set(1, obsH, 1);
+      obstacleMesh.position.set(state.obsDist * 0.55, obsH / 2, state.obsDist * 0.82);
+      obstacleMesh.visible = state.obsHeight > 0;
+    }
+
+    function updateSunAndShadows() {
+      let altDeg = 48, azDeg = 180, isDay = true, altRad = 0.8, sunAzScene = 0;
+      try {
+        const parts = (state.simDate || "2026-12-13").split("-").map(Number);
+        const dt = new Date(parts[0] || 2026, (parts[1] || 12) - 1, parts[2] || 13, 0, state.minutesOfDay, 0);
+        if (typeof SunCalc !== "undefined" && !isNaN(dt.getTime())) {
+          const pos = SunCalc.getPosition(dt, state.lat, state.lon);
+          altDeg = (pos.altitude * 180) / Math.PI;
+          azDeg = (180 + (pos.azimuth * 180) / Math.PI + 360) % 360;
+          isDay = altDeg > 0;
+          altRad = (Math.max(3, altDeg) * Math.PI) / 180;
+          sunAzScene = pos.azimuth;
+        }
+      } catch {}
+
+      if (sunLight && sunOrb) {
+        const radius = 48;
+        const sx = -radius * Math.cos(altRad) * Math.sin(sunAzScene);
+        const sy = radius * Math.sin(altRad);
+        const sz = radius * Math.cos(altRad) * Math.cos(sunAzScene);
+        sunLight.position.set(sx, sy, sz);
+        sunOrb.position.set(sx, sy, sz);
+        sunLight.intensity = isDay ? Math.min(2.8, 0.6 + Math.sin(altRad) * 2.2) : 0.25;
+        sunOrb.visible = isDay;
+      }
+
+      const hh = String(Math.floor(state.minutesOfDay / 60)).padStart(2, "0");
+      const mm = String(state.minutesOfDay % 60).padStart(2, "0");
+      document.getElementById("timeTxt").textContent = `${hh}:${mm}`;
+      document.getElementById("sunAltTxt").textContent = `${altDeg.toFixed(1)}°`;
+      document.getElementById("sunAzTxt").textContent = `${azDeg.toFixed(0)}°`;
+
+      return { altDeg, isDay };
+    }
+
+    function recalculateAll() {
+      document.getElementById("wVal").textContent = `${state.bWidth.toFixed(1)} m`;
+      document.getElementById("lVal").textContent = `${state.bLength.toFixed(1)} m`;
+      document.getElementById("hVal").textContent = `${state.bHeight.toFixed(1)} m`;
+      document.getElementById("rotVal").textContent = `${state.bRot}°`;
+      document.getElementById("pitchVal").textContent = `${state.roofPitch}°`;
+      document.getElementById("obsVal").textContent = `${state.obsHeight.toFixed(1)} m`;
+      document.getElementById("obsDistVal").textContent = `${state.obsDist} m`;
+      document.getElementById("cntVal").textContent = `${state.panelCount}`;
+      document.getElementById("tiltVal").textContent = `${state.panelTilt}°`;
+
+      const dirName = state.panelAz >= 155 && state.panelAz <= 205 ? "S"
+        : state.panelAz > 205 && state.panelAz < 335 ? "W"
+        : state.panelAz >= 335 || state.panelAz <= 25 ? "N" : "E";
+      document.getElementById("azVal").textContent = `${state.panelAz}° (${dirName})`;
+
+      const roofArea = state.bWidth * state.bLength;
+      document.getElementById("areaPill").textContent = `Roof: ${roofArea.toFixed(0)} m²`;
+
+      const kw = (state.panelCount * state.panelWp) / 1000;
+      document.getElementById("capPill").textContent = `${kw.toFixed(2)} kW`;
+
+      const idealAz = state.lat >= 0 ? 180 : 0;
+      let azDiff = Math.abs(state.panelAz - idealAz);
+      if (azDiff > 180) azDiff = 360 - azDiff;
+      const azFactor = Math.max(0.45, Math.cos((azDiff * 0.75 * Math.PI) / 180));
+
+      const idealTilt = Math.min(45, Math.max(8, Math.abs(state.lat)));
+      const tiltFactor = Math.max(0.75, 1 - Math.abs(state.panelTilt - idealTilt) * 0.004);
+
+      const rawShade = state.obsHeight > 0
+        ? Math.min(0.45, Math.max(0, (state.obsHeight - state.obsDist * 0.25) / 35))
+        : 0;
+      const shadeFactor = 1 - rawShade;
+
+      const combinedFactor = azFactor * tiltFactor * shadeFactor;
+      const pr = 0.82;
+      const dailyKwh = kw * state.psh * combinedFactor * pr;
+      const annualKwh = dailyKwh * 365;
+
+      const { altDeg, isDay } = updateSunAndShadows();
+      const instKw = isDay ? kw * Math.max(0, Math.sin((altDeg * Math.PI) / 180)) * combinedFactor * pr : 0;
+
+      const tariff = parseFloat(document.getElementById("tariff").value) || 7.5;
+      document.getElementById("tariffVal").textContent = `₹${tariff.toFixed(1)}`;
+
+      const monthlySave = (annualKwh / 12) * tariff;
+      const sysCost = kw * 55000;
+      const annualSave = annualKwh * tariff;
+      const payback = annualSave > 0 ? sysCost / annualSave : 0;
+
+      document.getElementById("irradPill").textContent = `${state.psh.toFixed(1)} PSH`;
+      document.getElementById("dataSrcTxt").textContent = state.dataSource;
+      document.getElementById("dailyKwh").textContent = `${dailyKwh.toFixed(1)} kWh`;
+      document.getElementById("instKw").textContent = `Instant: ${instKw.toFixed(2)} kW`;
+      document.getElementById("monthlySave").textContent = `₹${Math.round(monthlySave).toLocaleString("en-IN")}`;
+      document.getElementById("annualKwh").textContent = `Annual: ${Math.round(annualKwh).toLocaleString("en-IN")} kWh/yr`;
+      document.getElementById("sysCost").textContent = `₹${Math.round(sysCost).toLocaleString("en-IN")}`;
+      document.getElementById("paybackTxt").textContent = `Payback: ${payback.toFixed(1)} yrs`;
+      document.getElementById("effFactor").textContent = `${Math.round(combinedFactor * 100)}%`;
+      document.getElementById("shadeTxt").textContent = `Obstacle shadow: ${Math.round(rawShade * 100)}%`;
+
+      const alignEl = document.getElementById("alignStatus");
+      if (azDiff <= 25) {
+        alignEl.textContent = "Optimal";
+        alignEl.className = "status-ok";
+      } else if (azDiff <= 75) {
+        alignEl.textContent = "Moderate";
+        alignEl.className = "status-warn";
+      } else {
+        alignEl.textContent = "Facing Away";
+        alignEl.className = "status-warn";
+      }
+
+      document.getElementById("advisorBox").innerHTML =
+        `<b>${state.placeName}</b> (${state.bWidth.toFixed(1)}m × ${state.bLength.toFixed(1)}m): ` +
+        `Panels at <b>${state.panelAz}° (${dirName})</b>, tilt <b>${state.panelTilt}°</b>. ` +
+        (azDiff > 45
+          ? `Click <b>Auto-Align to Sun</b> to aim toward ${idealAz}° for better output.`
+          : `Good sun alignment! Watch the 3D shadow slider across the day.`);
+
+      rebuildBuildingAndPanels();
+    }
+
+    const bindings = [
+      ["bWidth", "bWidth"], ["bLength", "bLength"], ["bHeight", "bHeight"],
+      ["bRot", "bRot"], ["roofPitch", "roofPitch"], ["obsHeight", "obsHeight"],
+      ["obsDist", "obsDist"], ["panelCount", "panelCount"], ["panelTilt", "panelTilt"],
+      ["panelAz", "panelAz"]
+    ];
+    for (const [id, key] of bindings) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state[key] = parseFloat(e.target.value);
+        recalculateAll();
+      });
+    }
+    document.getElementById("roofType").addEventListener("change", (e) => {
+      state.roofType = e.target.value;
+      recalculateAll();
+    });
+    document.getElementById("simDate").addEventListener("change", (e) => {
+      if (e.target.value) {
+        state.simDate = e.target.value;
+        recalculateAll();
+      }
+    });
+    document.getElementById("tariff").addEventListener("input", recalculateAll);
+
+    document.getElementById("autoAlignBtn").onclick = () => {
+      state.panelAz = state.lat >= 0 ? 180 : 0;
+      state.panelTilt = Math.min(45, Math.max(8, Math.round(Math.abs(state.lat))));
+      document.getElementById("panelAz").value = state.panelAz;
+      document.getElementById("panelTilt").value = state.panelTilt;
+      recalculateAll();
+    };
+
+    document.getElementById("heatmapBtn").onclick = (e) => {
+      state.heatmap = !state.heatmap;
+      e.target.textContent = `Heatmap: ${state.heatmap ? "ON" : "OFF"}`;
+      recalculateAll();
+    };
+
+    const timeSlider = document.getElementById("timeSlider");
+    timeSlider.addEventListener("input", (e) => {
+      state.minutesOfDay = parseInt(e.target.value, 10);
+      recalculateAll();
+    });
+
+    const playBtn = document.getElementById("playBtn");
+    playBtn.onclick = () => {
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? "Pause" : "Play";
+    };
+
+    document.
